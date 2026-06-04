@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Doctor Dashboard</title>
+</head>
+<body>
+    <h1>Debug Doctor Dashboard Loading</h1>
+    <button onclick="debugDoctorDashboard()">Debug Loading</button>
+    <div id="result"></div>
+    
+    <script>
+        async function debugDoctorDashboard() {
+            try {
+                // Simulate current user from session storage
+                const currentUser = { name: 'Dr. Robert Wilson' };
+                
+                // Step 1: Load all doctors
+                const doctorsResponse = await fetch('http://localhost:5000/api/doctors');
+                const doctors = await doctorsResponse.json();
+                
+                // Step 2: Find current doctor by name
+                const currentDoctor = doctors.find(doctor => 
+                    doctor.name.toLowerCase() === currentUser.name.toLowerCase()
+                );
+                
+                // Step 3: Load all appointments
+                const appointmentsResponse = await fetch('http://localhost:5000/api/appointments');
+                const allAppointments = await appointmentsResponse.json();
+                
+                // Step 4: Filter appointments for current doctor
+                const myAppointments = allAppointments.filter(apt => {
+                    return apt.doctor && apt.doctor.name.toLowerCase() === currentUser.name.toLowerCase();
+                });
+                
+                // Debug output
+                document.getElementById('result').innerHTML = `
+                    <h3>Debug Information:</h3>
+                    <p><strong>Current User:</strong> ${currentUser.name}</p>
+                    <p><strong>Total Doctors:</strong> ${doctors.length}</p>
+                    <p><strong>Found Doctor:</strong> ${currentDoctor ? currentDoctor.name : 'NOT FOUND'}</p>
+                    <p><strong>Total Appointments:</strong> ${allAppointments.length}</p>
+                    <p><strong>My Appointments:</strong> ${myAppointments.length}</p>
+                    
+                    <h4>All Doctors (first 5):</h4>
+                    <pre>${JSON.stringify(doctors.slice(0, 5), null, 2)}</pre>
+                    
+                    <h4>Matching Doctor Details:</h4>
+                    <pre>${currentDoctor ? JSON.stringify(currentDoctor, null, 2) : 'No matching doctor found'}</pre>
+                    
+                    <h4>All Appointments (first 3):</h4>
+                    <pre>${JSON.stringify(allAppointments.slice(0, 3), null, 2)}</pre>
+                    
+                    <h4>My Filtered Appointments:</h4>
+                    <pre>${JSON.stringify(myAppointments, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
